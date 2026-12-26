@@ -24,6 +24,7 @@ const getGitInfo = () => {
         .trim()
     } else if (process.env.IS_CI) {
       console.error('Working directory is not clean')
+      console.log('Git status output:', execSync('git status --porcelain', { cwd: rootPath }).toString().trim())
       process.exit(1)
     }
   } catch (err) {
