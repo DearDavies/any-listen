@@ -5,6 +5,7 @@ on:
     tags:
       - 'desktop-v*'
       - 'webserver-v*'
+      - 'mobile-v*'
 env:
   DESKTOP_REPO: any-listen-desktop
   WEBSERVER_REPO: any-listen-web-server-native-lib
