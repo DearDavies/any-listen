@@ -10,6 +10,7 @@ interface PackageMeta {
   repository: {
     url: string
   }
+  versionCode?: number
 }
 
 interface VersionItem {
@@ -59,6 +60,22 @@ const incrementVersion = (version: string): string => {
   const [, prefix, patch, prereleaseTag, prereleaseNum] = match
   if (prereleaseTag) return `${prefix}${patch}-${prereleaseTag}.${Number(prereleaseNum) + 1}`
   return `${prefix}${Number(patch) + 1}`
+}
+
+/**
+ * 由版本号生成 Android versionCode，主次补丁各预留 3 位数
+ * 例如 1.2.3 -> 1002003
+ */
+const genVersionCode = (version: string): number => {
+  const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(version)
+  if (!match) throw new Error(`无法由版本号生成 versionCode: ${version}`)
+  const major = Number(match[1])
+  const minor = Number(match[2])
+  const patch = Number(match[3])
+  if (major > 999 || minor > 999 || patch > 999) {
+    throw new Error(`版本号超过 versionCode 预留位数(3位): ${version}`)
+  }
+  return major * 1_000_000 + minor * 1_000 + patch
 }
 
 const dir = {
@@ -143,8 +160,22 @@ export const updateVersionFile = async (type: PublishType, autoIncrement: boolea
   }
   await writeFile(versionPath, `${JSON.stringify(versionFile)}\n`, 'utf-8')
 
+  let pkgChanged = false
   if (pkg.version != newVersion) {
     pkg.version = newVersion
+    pkgChanged = true
+  }
+
+  // 仅正式版更新移动端 versionCode，beta 版不更新
+  if (type === 'mobile' && !isBeta) {
+    const versionCode = genVersionCode(newVersion)
+    if (pkg.versionCode != versionCode) {
+      pkg.versionCode = versionCode
+      pkgChanged = true
+    }
+  }
+
+  if (pkgChanged) {
     await writeFile(pkgDir, `${JSON.stringify(pkg, null, 2)}\n`, 'utf-8')
   }
 

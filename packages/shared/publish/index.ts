@@ -38,6 +38,6 @@ const run = async () => {
 }
 
 void run().catch((err: Error) => {
-  console.error(styleText('red', err.message))
+  console.error(err)
   process.exit(1)
 })

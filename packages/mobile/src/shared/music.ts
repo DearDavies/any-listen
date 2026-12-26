@@ -12,7 +12,7 @@ export const buildFileMetadata = async (path: string, parseMetadata = true): Pro
 
   if (parseMetadata) return parseFileMetadata(path)
   const ext = extname(path)
-  const name = basename(path, ext)
+  const name = basename(path.startsWith('content://') ? decodeURIComponent(path) : path, ext)
   return {
     unparsed: true,
     name,
