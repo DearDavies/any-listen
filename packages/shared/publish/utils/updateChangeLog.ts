@@ -3,7 +3,7 @@ import { styleText } from 'node:util'
 
 import { formatTime, jp } from './index.ts'
 import { parseChangelog } from './parseChangelog.ts'
-type PublishType = 'web-server' | 'desktop'
+type PublishType = 'web-server' | 'desktop' | 'mobile'
 
 interface PackageMeta {
   version: string
@@ -64,6 +64,7 @@ const incrementVersion = (version: string): string => {
 const dir = {
   'web-server': '../../../web-server',
   desktop: '../../../desktop',
+  mobile: '../../../mobile',
 } as const
 
 const initPath = async (type: PublishType) => {
